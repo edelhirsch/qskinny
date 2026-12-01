@@ -5,6 +5,9 @@
 
 #include "Skin.h"
 
+#include "Background.h"
+#include "BackgroundSkinlet.h"
+
 #include "Button.h"
 #include "ButtonSkinlet.h"
 
@@ -131,18 +134,6 @@ namespace
         return font;
     }
 
-    QskGradient backgroundGradient( const TractorTheme& theme )
-    {
-        QskGradient g( {
-            { 0.0, theme.background1 },
-            { 0.5, theme.background2 },
-            { 1.0, theme.background1 },
-        } );
-        g.setLinearDirection( Qt::Horizontal );
-
-        return g;
-    }
-
     QskGradient buttonGradient( QRgb rgb )
     {
         QskHctColor c( rgb );
@@ -218,6 +209,7 @@ Skin::Skin( const QskMaterial3Theme::BaseColors& baseColors, QObject* parent )
     : QskSkin( parent )
     , m_data( new PrivateData( baseColors ) )
 {
+    declareSkinlet< Background, BackgroundSkinlet >();
     declareSkinlet< Button, ButtonSkinlet >();
     declareSkinlet< PowerLiftArc, PowerLiftArcSkinlet >();
     declareSkinlet< Speedometer, SpeedometerSkinlet >();
@@ -327,9 +319,20 @@ void Skin::initHints()
     }
 
     {
+        // The textured background is painted by the Background control that sits
+        // behind everything, so the MainBox panel itself stays transparent.
         using Q = MainBox;
 
-        ed.setGradient( Q::Panel, backgroundGradient( theme ) );
+        ed.setGradient( Q::Panel, QskGradient( Qt::transparent ) );
+    }
+
+    {
+        // Vignette end colors for the textured background. Inner (center) is the
+        // brighter tone, outer (edges) the darker one - the grain and light
+        // source parameters have sensible defaults on the Background control.
+        using Q = Background;
+
+        ed.setGradient( Q::Panel, QskGradient( theme.background2, theme.background1 ) );
     }
 
     {

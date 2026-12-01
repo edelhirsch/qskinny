@@ -3,6 +3,7 @@
  *           SPDX-License-Identifier: BSD-3-Clause
  *****************************************************************************/
 
+#include "Background.h"
 #include "MainBox.h"
 #include "MainWindow.h"
 
@@ -20,10 +21,17 @@ MainWindow::MainWindow()
 
 void MainWindow::setupUI()
 {
+    if (m_background) {
+        m_background->deleteLater();
+    }
     if (m_mainBox) {
         m_mainBox->deleteLater();
     }
-    
+
+    // The textured background fills the window behind everything else. Added
+    // before the MainBox, it is painted first and so stays in the back.
+    m_background = new Background( contentItem() );
+
     m_mainBox = new MainBox( contentItem() );
     connect( m_mainBox, &MainBox::languageChanged, this, &MainWindow::switchLanguage );
 }

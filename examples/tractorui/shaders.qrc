@@ -5,5 +5,8 @@
         <file>shaders/arcshadow.vert</file>
         <file>shaders/arcshadow.frag</file>
 
+        <file>shaders/background.vert</file>
+        <file>shaders/background.frag</file>
+
     </qresource>
 </RCC>
