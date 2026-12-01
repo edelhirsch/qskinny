@@ -37,19 +37,17 @@ void main()
     float vd = length( ( uv - vignetteCenter ) * ar ) / max( vignetteRadius, 1e-4 );
     vec3 col = mix( ubuf.color1.rgb, ubuf.color2.rgb, clamp( vd, 0.0, 1.0 ) );
 
-    // film grain in pixel space (resolution independent in appearance),
-    // overlay-blended around mid-grey so it adds texture without shifting
-    // the overall brightness
+    // film grain in pixel space (resolution independent in appearance).
+    // Signed additive around zero: stays mean-neutral but, unlike an overlay
+    // blend, remains visible on a near-white (light scheme) background too.
     float grainSize = max( ubuf.grain.z, 1.0 );
     float grainOpacity = ubuf.grain.w;
     float grainContrast = ubuf.vignette.w;
 
     vec2 cell = floor( uv * res / grainSize );
-    float g = hash( cell );
-    g = clamp( 0.5 + ( g - 0.5 ) * grainContrast, 0.0, 1.0 );
-
-    vec3 overlay = mix( 2.0 * col * g, 1.0 - 2.0 * ( 1.0 - col ) * ( 1.0 - g ), step( 0.5, col ) );
-    col = mix( col, overlay, grainOpacity );
+    float n = hash( cell ) - 0.5;
+    n = clamp( n * grainContrast, -0.5, 0.5 );
+    col += n * grainOpacity;
 
     col = clamp( col, 0.0, 1.0 );
 

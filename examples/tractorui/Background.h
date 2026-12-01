@@ -32,7 +32,7 @@ class Background : public QskControl
     void setVignetteRadius( qreal );
 
     // film grain
-    qreal grainOpacity() const;         // 0..1, overlay blend amount
+    qreal grainOpacity() const;         // additive grain amplitude (0..1)
     void setGrainOpacity( qreal );
 
     qreal grainSize() const;            // speck size in pixels

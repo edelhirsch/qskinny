@@ -32,11 +32,9 @@ void main()
     float grainContrast = vignette.w;
 
     vec2 cell = floor( uv * res / grainSize );
-    float g = hash( cell );
-    g = clamp( 0.5 + ( g - 0.5 ) * grainContrast, 0.0, 1.0 );
-
-    vec3 overlay = mix( 2.0 * col * g, 1.0 - 2.0 * ( 1.0 - col ) * ( 1.0 - g ), step( 0.5, col ) );
-    col = mix( col, overlay, grainOpacity );
+    float n = hash( cell ) - 0.5;
+    n = clamp( n * grainContrast, -0.5, 0.5 );
+    col += n * grainOpacity;
 
     col = clamp( col, 0.0, 1.0 );
 
