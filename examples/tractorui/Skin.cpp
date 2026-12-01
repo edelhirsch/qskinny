@@ -82,6 +82,9 @@ class TractorTheme : public QskMaterial3Theme
             background1 = backgroundBase.toned( 95 ).rgb();
             background2 = backgroundBase.toned( 99 ).rgb();
 
+            vignetteInner = backgroundBase.toned( 99 ).rgb();
+            vignetteOuter = backgroundBase.toned( 90 ).rgb();
+
             surfaceFlashy.setTone( 40 );
         }
         else
@@ -103,6 +106,9 @@ class TractorTheme : public QskMaterial3Theme
             background1 = backgroundBase.toned( 10 ).rgb();
             background2 = backgroundBase.toned( 20 ).rgb();
 
+            vignetteInner = backgroundBase.toned( 22 ).rgb();
+            vignetteOuter = backgroundBase.toned( 8 ).rgb();
+
             surfaceFlashy.setTone( 80 );
         }
     }
@@ -118,6 +124,11 @@ class TractorTheme : public QskMaterial3Theme
     QskHctColor backgroundBase;
     QRgb background1;
     QRgb background2;
+
+    // dedicated, wider-spread tones for the Background vignette (center -> edge),
+    // kept separate from background1/2 which also style the tiles and header
+    QRgb vignetteInner;
+    QRgb vignetteOuter;
 
     QskHctColor surfaceFlashy;
 
@@ -332,7 +343,7 @@ void Skin::initHints()
         // source parameters have sensible defaults on the Background control.
         using Q = Background;
 
-        ed.setGradient( Q::Panel, QskGradient( theme.background2, theme.background1 ) );
+        ed.setGradient( Q::Panel, QskGradient( theme.vignetteInner, theme.vignetteOuter ) );
     }
 
     {
