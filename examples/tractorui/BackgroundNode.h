@@ -15,8 +15,8 @@ class BackgroundNodePrivate;
 
 /*
     A full-rect node that renders the textured dashboard background in a single
-    fragment shader: a radial vignette, a soft directional light source and a
-    neutral procedural film grain. See shaders/background(-vulkan).frag.
+    fragment shader: a radial vignette plus a neutral, overlay-blended film grain.
+    See shaders/background(-vulkan).frag.
  */
 class BackgroundNode : public QSGGeometryNode
 {
@@ -28,9 +28,7 @@ class BackgroundNode : public QSGGeometryNode
         const QRectF& rect,
         const QColor& innerColor, const QColor& outerColor,
         const QPointF& vignetteCenter, qreal vignetteRadius,
-        const QColor& lightColor, const QPointF& lightPosition,
-        qreal lightIntensity, qreal lightSpread,
-        qreal grainOpacity, qreal grainScale, qreal grainContrast, int grainOctaves );
+        qreal grainOpacity, qreal grainSize, qreal grainContrast );
 
   private:
     void setBoundingRectangle( const QRectF& );

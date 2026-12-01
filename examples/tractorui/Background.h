@@ -7,14 +7,12 @@
 
 #include <QskControl.h>
 #include <QPointF>
-#include <QColor>
 
 /*
     A non-interactive, full-area control that paints the dashboard background:
-    a radial vignette (coloured from its Panel gradient), a soft directional
-    light source and a neutral procedural film grain. The heavy lifting happens
-    in BackgroundNode / the background fragment shader; this class only holds the
-    tunable parameters so they can be tweaked (and later themed per color scheme).
+    a radial vignette (coloured from its Panel gradient) plus a neutral,
+    overlay-blended film grain. The rendering happens in BackgroundNode / the
+    background fragment shader; this class only holds the tunable parameters.
  */
 class Background : public QskControl
 {
@@ -33,31 +31,15 @@ class Background : public QskControl
     qreal vignetteRadius() const;
     void setVignetteRadius( qreal );
 
-    // light source
-    QColor lightColor() const;
-    void setLightColor( const QColor& );
-
-    QPointF lightPosition() const;
-    void setLightPosition( const QPointF& );
-
-    qreal lightIntensity() const;
-    void setLightIntensity( qreal );
-
-    qreal lightSpread() const;
-    void setLightSpread( qreal );
-
     // film grain
-    qreal grainOpacity() const;
+    qreal grainOpacity() const;         // 0..1, overlay blend amount
     void setGrainOpacity( qreal );
 
-    qreal grainScale() const;
-    void setGrainScale( qreal );
+    qreal grainSize() const;            // speck size in pixels
+    void setGrainSize( qreal );
 
-    qreal grainContrast() const;
+    qreal grainContrast() const;        // spreads the grain around mid-grey
     void setGrainContrast( qreal );
-
-    int grainOctaves() const;
-    void setGrainOctaves( int );
 
   private:
     class PrivateData;

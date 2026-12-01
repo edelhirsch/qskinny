@@ -41,10 +41,8 @@ namespace
 
         QVector4D m_color1 { 0, 0, 0, 1 };
         QVector4D m_color2 { 0, 0, 0, 1 };
-        QVector4D m_lightColor { 1, 1, 1, 1 };
-        QVector4D m_params1 {};   // light.xy, intensity, spread
-        QVector4D m_params2 {};   // grain opacity, scale, contrast, octaves
-        QVector4D m_params3 {};   // aspect, vignette center.xy, vignette radius
+        QVector4D m_grain {};      // resolution.xy (px), grain size (px), grain opacity
+        QVector4D m_vignette {};   // center.xy, radius, grain contrast
     };
 }
 
@@ -66,7 +64,7 @@ namespace
             const auto matOld = static_cast< Material* >( oldMaterial );
             const auto matNew = static_cast< Material* >( newMaterial );
 
-            Q_ASSERT( state.uniformData()->size() >= 164 );
+            Q_ASSERT( state.uniformData()->size() >= 132 );
 
             auto data = state.uniformData()->data();
             bool changed = false;
@@ -90,34 +88,22 @@ namespace
                 changed = true;
             }
 
-            if ( matOld == nullptr || matNew->m_lightColor != matOld->m_lightColor )
+            if ( matOld == nullptr || matNew->m_grain != matOld->m_grain )
             {
-                memcpy( data + 96, &matNew->m_lightColor, 16 );
+                memcpy( data + 96, &matNew->m_grain, 16 );
                 changed = true;
             }
 
-            if ( matOld == nullptr || matNew->m_params1 != matOld->m_params1 )
+            if ( matOld == nullptr || matNew->m_vignette != matOld->m_vignette )
             {
-                memcpy( data + 112, &matNew->m_params1, 16 );
-                changed = true;
-            }
-
-            if ( matOld == nullptr || matNew->m_params2 != matOld->m_params2 )
-            {
-                memcpy( data + 128, &matNew->m_params2, 16 );
-                changed = true;
-            }
-
-            if ( matOld == nullptr || matNew->m_params3 != matOld->m_params3 )
-            {
-                memcpy( data + 144, &matNew->m_params3, 16 );
+                memcpy( data + 112, &matNew->m_vignette, 16 );
                 changed = true;
             }
 
             if ( state.isOpacityDirty() )
             {
                 const float opacity = state.opacity();
-                memcpy( data + 160, &opacity, 4 );
+                memcpy( data + 128, &opacity, 4 );
                 changed = true;
             }
 
@@ -139,10 +125,8 @@ namespace
             int matrix = -1;
             int color1 = -1;
             int color2 = -1;
-            int lightColor = -1;
-            int params1 = -1;
-            int params2 = -1;
-            int params3 = -1;
+            int grain = -1;
+            int vignette = -1;
             int opacity = -1;
         };
 
@@ -169,10 +153,8 @@ namespace
             id.matrix = p->uniformLocation( "matrix" );
             id.color1 = p->uniformLocation( "color1" );
             id.color2 = p->uniformLocation( "color2" );
-            id.lightColor = p->uniformLocation( "lightColor" );
-            id.params1 = p->uniformLocation( "params1" );
-            id.params2 = p->uniformLocation( "params2" );
-            id.params3 = p->uniformLocation( "params3" );
+            id.grain = p->uniformLocation( "grain" );
+            id.vignette = p->uniformLocation( "vignette" );
             id.opacity = p->uniformLocation( "opacity" );
         }
 
@@ -198,10 +180,8 @@ namespace
 
                 p->setUniformValue( id.color1, material->m_color1 );
                 p->setUniformValue( id.color2, material->m_color2 );
-                p->setUniformValue( id.lightColor, material->m_lightColor );
-                p->setUniformValue( id.params1, material->m_params1 );
-                p->setUniformValue( id.params2, material->m_params2 );
-                p->setUniformValue( id.params3, material->m_params3 );
+                p->setUniformValue( id.grain, material->m_grain );
+                p->setUniformValue( id.vignette, material->m_vignette );
             }
         }
 
@@ -253,10 +233,8 @@ namespace
 
         if ( ( material->m_color1 == m_color1 )
             && ( material->m_color2 == m_color2 )
-            && ( material->m_lightColor == m_lightColor )
-            && ( material->m_params1 == m_params1 )
-            && ( material->m_params2 == m_params2 )
-            && ( material->m_params3 == m_params3 ) )
+            && ( material->m_grain == m_grain )
+            && ( material->m_vignette == m_vignette ) )
         {
             return 0;
         }
@@ -296,9 +274,7 @@ void BackgroundNode::setBackgroundData(
     const QRectF& rect,
     const QColor& innerColor, const QColor& outerColor,
     const QPointF& vignetteCenter, qreal vignetteRadius,
-    const QColor& lightColor, const QPointF& lightPosition,
-    qreal lightIntensity, qreal lightSpread,
-    qreal grainOpacity, qreal grainScale, qreal grainContrast, int grainOctaves )
+    qreal grainOpacity, qreal grainSize, qreal grainContrast )
 {
     if ( rect.isEmpty() )
     {
@@ -313,31 +289,21 @@ void BackgroundNode::setBackgroundData(
 
     const QVector4D c1( innerColor.redF(), innerColor.greenF(), innerColor.blueF(), 1.0f );
     const QVector4D c2( outerColor.redF(), outerColor.greenF(), outerColor.blueF(), 1.0f );
-    const QVector4D lc( lightColor.redF(), lightColor.greenF(), lightColor.blueF(), 1.0f );
 
-    const float aspect = ( rect.height() > 0.0 )
-        ? static_cast< float >( rect.width() / rect.height() ) : 1.0f;
+    const QVector4D grain(
+        static_cast< float >( rect.width() ), static_cast< float >( rect.height() ),
+        static_cast< float >( grainSize ), static_cast< float >( grainOpacity ) );
 
-    const QVector4D p1(
-        static_cast< float >( lightPosition.x() ), static_cast< float >( lightPosition.y() ),
-        static_cast< float >( lightIntensity ), static_cast< float >( lightSpread ) );
-
-    const QVector4D p2(
-        static_cast< float >( grainOpacity ), static_cast< float >( grainScale ),
-        static_cast< float >( grainContrast ), static_cast< float >( grainOctaves ) );
-
-    const QVector4D p3( aspect,
+    const QVector4D vignette(
         static_cast< float >( vignetteCenter.x() ), static_cast< float >( vignetteCenter.y() ),
-        static_cast< float >( vignetteRadius ) );
+        static_cast< float >( vignetteRadius ), static_cast< float >( grainContrast ) );
 
     bool dirty = false;
 
     if ( d->material.m_color1 != c1 ) { d->material.m_color1 = c1; dirty = true; }
     if ( d->material.m_color2 != c2 ) { d->material.m_color2 = c2; dirty = true; }
-    if ( d->material.m_lightColor != lc ) { d->material.m_lightColor = lc; dirty = true; }
-    if ( d->material.m_params1 != p1 ) { d->material.m_params1 = p1; dirty = true; }
-    if ( d->material.m_params2 != p2 ) { d->material.m_params2 = p2; dirty = true; }
-    if ( d->material.m_params3 != p3 ) { d->material.m_params3 = p3; dirty = true; }
+    if ( d->material.m_grain != grain ) { d->material.m_grain = grain; dirty = true; }
+    if ( d->material.m_vignette != vignette ) { d->material.m_vignette = vignette; dirty = true; }
 
     if ( dirty )
         markDirty( QSGNode::DirtyMaterial );

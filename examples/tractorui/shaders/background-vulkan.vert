@@ -10,13 +10,11 @@ layout( std140, binding = 0 ) uniform buf
 
     vec4 color1;        // 64  vignette inner color (rgb)
     vec4 color2;        // 80  vignette outer color (rgb)
-    vec4 lightColor;    // 96  light source color (rgb)
 
-    vec4 params1;       // 112 light.xy, light intensity, light spread
-    vec4 params2;       // 128 grain opacity, grain scale, grain contrast, grain octaves
-    vec4 params3;       // 144 aspect, vignette center.xy, vignette radius
+    vec4 grain;         // 96  resolution.xy (px), grain size (px), grain opacity
+    vec4 vignette;      // 112 center.xy, radius, grain contrast
 
-    float opacity;      // 160
+    float opacity;      // 128
 } ubuf;
 
 void main()

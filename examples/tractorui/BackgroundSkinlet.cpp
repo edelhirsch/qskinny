@@ -37,8 +37,7 @@ QSGNode* BackgroundSkinlet::updateSubNode( const QskSkinnable* skinnable,
         auto backgroundNode = QskSGNode::ensureNode< BackgroundNode >( node );
         backgroundNode->setBackgroundData( rect,
             inner, outer, q->vignetteCenter(), q->vignetteRadius(),
-            q->lightColor(), q->lightPosition(), q->lightIntensity(), q->lightSpread(),
-            q->grainOpacity(), q->grainScale(), q->grainContrast(), q->grainOctaves() );
+            q->grainOpacity(), q->grainSize(), q->grainContrast() );
 
         return backgroundNode;
     }
