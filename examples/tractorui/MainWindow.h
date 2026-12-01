@@ -10,6 +10,7 @@
 #include <QTranslator>
 
 class MainBox;
+class Background;
 
 class MainWindow : public QskWindow
 {
@@ -26,5 +27,6 @@ class MainWindow : public QskWindow
     void setupUI();
 
     QTranslator* m_translator = nullptr;
+    Background* m_background = nullptr;
     MainBox* m_mainBox = nullptr;
 };

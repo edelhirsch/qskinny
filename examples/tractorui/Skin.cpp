@@ -5,6 +5,9 @@
 
 #include "Skin.h"
 
+#include "Background.h"
+#include "BackgroundSkinlet.h"
+
 #include "Button.h"
 #include "ButtonSkinlet.h"
 
@@ -79,6 +82,9 @@ class TractorTheme : public QskMaterial3Theme
             background1 = backgroundBase.toned( 95 ).rgb();
             background2 = backgroundBase.toned( 99 ).rgb();
 
+            vignetteInner = backgroundBase.toned( 99 ).rgb();
+            vignetteOuter = backgroundBase.toned( 90 ).rgb();
+
             surfaceFlashy.setTone( 40 );
         }
         else
@@ -100,6 +106,9 @@ class TractorTheme : public QskMaterial3Theme
             background1 = backgroundBase.toned( 10 ).rgb();
             background2 = backgroundBase.toned( 20 ).rgb();
 
+            vignetteInner = backgroundBase.toned( 22 ).rgb();
+            vignetteOuter = backgroundBase.toned( 8 ).rgb();
+
             surfaceFlashy.setTone( 80 );
         }
     }
@@ -116,6 +125,11 @@ class TractorTheme : public QskMaterial3Theme
     QRgb background1;
     QRgb background2;
 
+    // dedicated, wider-spread tones for the Background vignette (center -> edge),
+    // kept separate from background1/2 which also style the tiles and header
+    QRgb vignetteInner;
+    QRgb vignetteOuter;
+
     QskHctColor surfaceFlashy;
 
     QRgb shadow;
@@ -129,18 +143,6 @@ namespace
         font.setPixelSize( pixelSize );
 
         return font;
-    }
-
-    QskGradient backgroundGradient( const TractorTheme& theme )
-    {
-        QskGradient g( {
-            { 0.0, theme.background1 },
-            { 0.5, theme.background2 },
-            { 1.0, theme.background1 },
-        } );
-        g.setLinearDirection( Qt::Horizontal );
-
-        return g;
     }
 
     QskGradient buttonGradient( QRgb rgb )
@@ -218,6 +220,7 @@ Skin::Skin( const QskMaterial3Theme::BaseColors& baseColors, QObject* parent )
     : QskSkin( parent )
     , m_data( new PrivateData( baseColors ) )
 {
+    declareSkinlet< Background, BackgroundSkinlet >();
     declareSkinlet< Button, ButtonSkinlet >();
     declareSkinlet< PowerLiftArc, PowerLiftArcSkinlet >();
     declareSkinlet< Speedometer, SpeedometerSkinlet >();
@@ -327,9 +330,20 @@ void Skin::initHints()
     }
 
     {
+        // The textured background is painted by the Background control that sits
+        // behind everything, so the MainBox panel itself stays transparent.
         using Q = MainBox;
 
-        ed.setGradient( Q::Panel, backgroundGradient( theme ) );
+        ed.setGradient( Q::Panel, QskGradient( Qt::transparent ) );
+    }
+
+    {
+        // Vignette end colors for the textured background. Inner (center) is the
+        // brighter tone, outer (edges) the darker one - the grain and light
+        // source parameters have sensible defaults on the Background control.
+        using Q = Background;
+
+        ed.setGradient( Q::Panel, QskGradient( theme.vignetteInner, theme.vignetteOuter ) );
     }
 
     {

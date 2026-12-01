@@ -7,6 +7,9 @@ set(target tractorui)
 
 set(SOURCES
     ArcShadowNode.h ArcShadowNode.cpp
+    Background.h Background.cpp
+    BackgroundNode.h BackgroundNode.cpp
+    BackgroundSkinlet.h BackgroundSkinlet.cpp
     Button.h Button.cpp
     ButtonSkinlet.h ButtonSkinlet.cpp
     CabinTile.h CabinTile.cpp
@@ -83,6 +86,8 @@ if (QT_VERSION_MAJOR VERSION_GREATER_EQUAL 6)
     list(APPEND SHADERS
         shaders/arcshadow-vulkan.vert
         shaders/arcshadow-vulkan.frag
+        shaders/background-vulkan.vert
+        shaders/background-vulkan.frag
     )
     qsk_add_shaders(${target} "qskArcShaders" FILES ${SHADERS} OUTPUT_TARGETS shader_target)
 endif()
