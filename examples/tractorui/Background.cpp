@@ -13,9 +13,9 @@ class Background::PrivateData
     QPointF vignetteCenter { 0.5, 0.3 };
     qreal vignetteRadius = 1.15;
 
-    qreal grainOpacity = 0.14;
-    qreal grainSize = 2.0;
-    qreal grainContrast = 1.4;
+    qreal grainOpacity = 0.06;
+    qreal grainSize = 1.0;
+    qreal grainContrast = 1.0;
 };
 
 Background::Background( QQuickItem* parent )
